@@ -2,74 +2,10 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QSFP 光模块 · 3D 硬件可视化演示</title>
-  <link rel="stylesheet" href="./css/style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "./vendor/three.module.js",
-        "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
-      }
-    }
-  </script>
+  <meta http-equiv="refresh" content="0; url=platform.html" />
+  <title>智算中心 · 全设备 3D 交互可视化平台</title>
 </head>
 <body>
-  <!-- 顶部栏：标题 + 控制按钮 -->
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-logo"></span>
-      <div class="brand-text">
-        <h1>QSFP 光模块 · 3D 交互演示</h1>
-        <p>OPTICAL TRANSCEIVER 3D EXPLORER</p>
-      </div>
-    </div>
-    <div class="controls">
-      <button id="btn-explode" class="ctl-btn">EXPLODE · 爆炸展开</button>
-      <button id="btn-xray" class="ctl-btn">X-RAY · 透视</button>
-      <button id="btn-rotate" class="ctl-btn active">AUTO ROTATE · 自动旋转</button>
-      <button id="btn-reset" class="ctl-btn ghost">RESET · 复位</button>
-    </div>
-  </header>
-
-  <main class="layout">
-    <!-- 左侧：组件浏览器 -->
-    <aside class="panel panel-left">
-      <div class="panel-title">
-        <span class="panel-title-bar"></span>组件浏览器
-        <span class="panel-title-en">COMPONENTS</span>
-      </div>
-      <ul id="component-list" class="component-list"></ul>
-    </aside>
-
-    <!-- 中间：3D 视口 -->
-    <section class="viewport" id="viewport">
-      <div id="tooltip" class="tooltip"></div>
-      <div class="viewport-hint">拖拽旋转 · 滚轮缩放 · 点击部件查看详情</div>
-      <div class="viewport-corner tl"></div>
-      <div class="viewport-corner tr"></div>
-      <div class="viewport-corner bl"></div>
-      <div class="viewport-corner br"></div>
-    </section>
-
-    <!-- 右侧：原理说明 -->
-    <aside class="panel panel-right">
-      <div class="panel-title">
-        <span class="panel-title-bar"></span><span id="info-title-text">整机概览</span>
-        <span class="panel-title-en" id="info-title-en">OVERVIEW</span>
-      </div>
-      <div id="info-body" class="info-body"></div>
-      <div class="link-diagram">
-        <div class="panel-title small">
-          <span class="panel-title-bar"></span>TX / RX 信号链路
-          <span class="panel-title-en">SIGNAL PATH</span>
-        </div>
-        <div id="link-tx" class="link-chain"></div>
-        <div id="link-rx" class="link-chain"></div>
-      </div>
-    </aside>
-  </main>
-
-  <script type="module" src="./js/main.js"></script>
+  <p>正在进入 3D 可视化平台… <a href="platform.html">platform.html</a></p>
 </body>
 </html>

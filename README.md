@@ -59,13 +59,13 @@ python3 -m http.server 8931
 
 ### 3. GitHub Pages（在线分享）
 
-仓库 Settings → Pages → Source 选 `main` 分支根目录，保存后访问：
+仓库 Settings → Pages → Source 选 `main` 分支根目录（`/ (root)`），点 Save 保存后访问：
 
 ```
-https://<用户名>.github.io/<仓库名>/platform.html
+https://<用户名>.github.io/<仓库名>/
 ```
 
-即可生成公开演示链接，发给客户直接打开。
+根路径 `index.html` 会自动跳转进平台；也可直接访问 `/platform.html`。公开链接发给客户即可打开。
 
 ### 4. 对象存储 / CDN
 
@@ -89,6 +89,8 @@ https://<用户名>.github.io/<仓库名>/platform.html
 
 ```
 ├── platform.html        # ★ 最终产物：单文件（约 1.4MB），双击即用
+├── index.html           # 入口跳转页（GitHub Pages 根路径自动进入平台）
+├── optical-demo.html    # 早期单设备光模块演示（保留对照，配 js/ css/）
 ├── build.sh             # 构建脚本：src/ + vendor/ → platform.html
 ├── src/                 # 配置化源码（修改后 ./build.sh 重新打包）
 │   ├── head.html        #   全部 CSS + 三栏布局骨架
@@ -101,7 +103,7 @@ https://<用户名>.github.io/<仓库名>/platform.html
 │   ├── dev-liquid.js    #   液冷模块
 │   └── app.js           #   通用引擎（建模/爆炸/X-Ray/拾取/场景切换）
 ├── vendor/              # 本地化的 three.js r160 / OrbitControls / RoomEnvironment
-└── index.html + js/ css/ # 早期单设备光模块演示（保留对照）
+└── js/ css/             # optical-demo.html 的配套资源
 ```
 
 ## 二次开发
