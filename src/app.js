@@ -11,6 +11,7 @@ const THREE = {
   BufferGeometry, BufferAttribute, PointsMaterial, Points, GridHelper,
   Group, Mesh, MeshStandardMaterial, BoxGeometry, CylinderGeometry,
   Vector2, Vector3, Raycaster, Box3, DoubleSide, AdditiveBlending,
+  Plane, EdgesGeometry, LineBasicMaterial, LineSegments, Line, SphereGeometry, Sprite,
 };
 
 // ---- 设备注册表（新增设备只需在此追加） ----
@@ -394,7 +395,7 @@ const pointer = new THREE.Vector2();
 const tooltip = document.getElementById('tooltip');
 
 function pickPart(clientX, clientY) {
-  if (!current) return null;
+  if (!current || current.mode === 'editor') return null;   // 编辑器模式有自己的拾取逻辑
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -424,6 +425,7 @@ renderer.domElement.addEventListener('wheel', markManualInput, { passive: true }
 
 renderer.domElement.addEventListener('pointerup', (e) => {
   if (e.button !== 0) return;
+  if (current && current.mode === 'editor') return;   // 编辑器点击由 dev-editor.js 处理
   if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return;
   const id = pickPart(e.clientX, e.clientY);
   if (current && current.mode === 'home') {
@@ -442,6 +444,7 @@ renderer.domElement.addEventListener('pointerup', (e) => {
 });
 
 renderer.domElement.addEventListener('pointermove', (e) => {
+  if (current && current.mode === 'editor') return;   // 编辑器 hover 由 dev-editor.js 处理
   const id = pickPart(e.clientX, e.clientY);
   if (current && current.mode === 'home') {
     // 首页 hover 高亮
@@ -516,8 +519,10 @@ const btnReset = document.getElementById('btn-reset');
 
 function unloadCurrent() {
   if (!current) return;
-  scene.remove(current.group);
-  disposeGroup(current.group);
+  if (current.mode !== 'editor') {
+    scene.remove(current.group);
+    disposeGroup(current.group);
+  }
   if (homeHoverId) { homeHoverId = null; }
   current = null;
 }
@@ -535,6 +540,8 @@ function resetSharedState() {
 function loadHome() {
   unloadCurrent();
   resetSharedState();
+  exitEditorUI();
+  document.body.classList.add('mode-home');
 
   const built = buildHomeScene(HOME_SCENE);
   scene.add(built.group);
@@ -570,6 +577,8 @@ function loadDevice(id) {
   if (!device) return;
   unloadCurrent();
   resetSharedState();
+  exitEditorUI();
+  document.body.classList.add('mode-device');
 
   // —— GLB 替换预留：生产环境部署 HTTP 服务后，可在此用 GLTFLoader 加载
   //    device.glb，按节点名匹配 parts 配置写入 userData，交互层无需改动。
@@ -617,6 +626,61 @@ btnHome.addEventListener('click', () => {
     loadingMask.classList.remove('show');
   });
 });
+
+// ================= 编辑器模式入口 =================
+const btnEditor = document.getElementById('btn-editor');
+let editorInitialized = false;
+
+function loadEditor() {
+  unloadCurrent();
+  resetSharedState();
+  document.body.classList.remove('mode-home', 'mode-device');
+  document.body.classList.add('mode-editor');
+  btnHome.classList.remove('active');
+  btnEditor.classList.add('active');
+  btnExplode.style.display = 'none';
+  btnRotate.style.display = '';              // 编辑器保留自动旋转开关（默认关）
+  btnRotate.classList.remove('active');
+  controls.autoRotate = false;               // 编辑操作默认不旋转，避免拖拽/连线时视角漂移
+  deviceSelect.style.display = 'none';
+  document.querySelectorAll('.panel-left .device-select-wrap').forEach((el) => el.style.display = 'none');
+  document.querySelectorAll('.panel-left .panel-title:not(.editor-only *)').forEach((el) => {
+    if (!el.closest('.editor-only')) el.style.display = 'none';
+  });
+  document.querySelectorAll('.panel-left .panel-title').forEach((el) => {
+    if (el.closest('.editor-only')) el.style.display = '';
+  });
+  currentDeviceName.textContent = '方案编辑器 · EDITOR';
+
+  if (!editorInitialized) {
+    Editor.init();
+    editorInitialized = true;
+  }
+  // 编辑器相机（略微抬高俯瞰）
+  applyCamera({ pos: [28, 22, 36], target: [0, 2, 0] });
+  current = { mode: 'editor' };
+}
+
+btnEditor.addEventListener('click', () => {
+  if (current && current.mode === 'editor') return;
+  loadingMask.classList.add('show');
+  requestAnimationFrame(() => {
+    loadEditor();
+    loadingMask.classList.remove('show');
+  });
+});
+
+// 离开编辑器时清理 body class（让其它模式 UI 正常显示）
+function exitEditorUI() {
+  document.body.classList.remove('mode-editor', 'mode-present', 'linking');
+  btnEditor.classList.remove('active');
+  btnRotate.style.display = '';
+  deviceSelect.style.display = '';
+  document.querySelectorAll('.panel-left .device-select-wrap').forEach((el) => el.style.display = '');
+  document.querySelectorAll('.panel-left .panel-title').forEach((el) => {
+    if (el.closest('.editor-only')) el.style.display = 'none';
+  });
+}
 
 // ================= 底部功能按钮 =================
 btnExplode.addEventListener('click', () => {
@@ -680,8 +744,11 @@ function animate() {
   lastFrameTime = now;
 
   if (current) {
-    // 爆炸系数平滑过渡（设备模式）
-    if (current.mode === 'device') {
+    // 编辑器模式：连线粒子流
+    if (current.mode === 'editor') {
+      Editor.tick(dt);
+    } else if (current.mode === 'device') {
+      // 爆炸系数平滑过渡（设备模式）
       explodeCurrent += (explodeTarget - explodeCurrent) * 0.08;
       if (Math.abs(explodeTarget - explodeCurrent) < 0.001) explodeCurrent = explodeTarget;
       applyExplode(explodeCurrent);
@@ -707,8 +774,12 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-// ================= 初始加载：首页集群模式 =================
-loadHome();
+// ================= 初始加载：URL hash 含 plan= 则进编辑器；否则首页 =================
+if (location.hash && location.hash.indexOf('plan=') >= 0) {
+  loadEditor();
+} else {
+  loadHome();
+}
 animate();
 
 // 调试句柄（亦供外部集成诊断用）

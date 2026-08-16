@@ -101,6 +101,7 @@ https://<用户名>.github.io/<仓库名>/
 │   ├── dev-switch.js    #   交换机
 │   ├── dev-rack.js      #   42U 机柜
 │   ├── dev-liquid.js    #   液冷模块
+│   ├── dev-editor.js    #   方案编辑器（设备库/拖放/机柜挂载/连线/序列化分享）
 │   └── app.js           #   通用引擎（建模/爆炸/X-Ray/拾取/场景切换）
 ├── vendor/              # 本地化的 three.js r160 / OrbitControls / RoomEnvironment
 └── js/ css/             # optical-demo.html 的配套资源

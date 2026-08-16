@@ -40,6 +40,9 @@ VENDOR="vendor"
   cat "$SRC/dev-rack.js"
   cat "$SRC/dev-liquid.js"
 
+  # 4.5 方案编辑器（独立模块：设备库/拖放/连线/序列化/分享）
+  cat "$SRC/dev-editor.js"
+
   # 5. 通用引擎（建模器 / 爆炸 / X-Ray / 拾取 / 树联动 / 设备切换）
   cat "$SRC/app.js"
 
